@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartSecure | Smart Attendance & Visitor Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Plus Jakarta Sans","Segoe UI",sans-serif}
+h1,h2,h3,.logo,.stat-number{font-family:"Outfit","Plus Jakarta Sans",sans-serif}
+:root{
+  --primary:#6366f1;
+  --secondary:#06b6d4;
+  --accent:#ec4899;
+  --bg:#050811;
+  --card:#0d1322;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --border:#1e293b;
+  --shadow:0 12px 30px -5px rgba(0,0,0,.65),0 0 15px rgba(99,102,241,.08);
+}
+body{
+  background:radial-gradient(circle at top right,#17153b 0%,#050811 50%,#041c2c 100%);
+  color:var(--text);
+  min-height:100vh;
+  transition:background .3s ease,color .3s ease;
+}
+body.dark{
+  --bg:#02040a;
+  --card:#090d16;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --border:#1e293b;
+  --shadow:0 12px 30px -5px rgba(0,0,0,.8);
+  background:radial-gradient(circle at top right,#0f0c29 0%,#02040a 55%,#031520 100%);
+}
+header{
+  background:linear-gradient(120deg,#312e81,#4f46e5,#06b6d4);
+  color:#fff;
+  padding:20px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  box-shadow:0 4px 20px rgba(79,70,229,.25);
+}
+.logo{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.logo span{color:#67e8f9}
+.header-right{display:flex;align-items:center;gap:12px}
+.header-right span{
+  background:rgba(255,255,255,.16);
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:600;
+  backdrop-filter:blur(6px);
+}
+.header-right button{
+  padding:9px 15px;
+  background:rgba(255,255,255,.15);
+  color:#fff;
+  border:1px solid rgba(255,255,255,.4);
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+  transition:transform .15s,background .2s;
+}
+.header-right button:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+.layout{display:flex;min-height:calc(100vh - 75px)}
+.sidebar{
+  width:245px;
+  flex-shrink:0;
+  background:rgba(13,19,34,.9);
+  backdrop-filter:blur(12px);
+  border-right:1px solid var(--border);
+  padding:22px 14px;
+}
+body.dark .sidebar{background:rgba(17,24,39,.85)}
+.sidebar button{
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:13px 15px;
+  margin-bottom:8px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--text);
+  cursor:pointer;
+  font-size:15px;
+  font-weight:500;
+  transition:all .2s ease;
+}
+.sidebar button:hover{background:rgba(79,70,229,.08);color:var(--primary);transform:translateX(3px)}
+.sidebar button.active{
+  background:linear-gradient(120deg,#4f46e5,#06b6d4);
+  color:#fff;
+  font-weight:700;
+  box-shadow:0 6px 15px rgba(79,70,229,.28);
+}
+body.dark .sidebar button:hover{background:rgba(99,102,241,.18);color:#a5b4fc}
+body.dark .sidebar button.active{color:#fff}
+main{flex:1;padding:28px;min-width:0}
+.page{display:none;animation:fadeIn .35s cubic-bezier(.16,1,.3,1)}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.45)}50%{box-shadow:0 0 0 8px rgba(16,185,129,0)}}
+.heading{margin-bottom:22px}.heading h1{font-size:28px;margin-bottom:6px;font-weight:800}.muted{color:var(--muted);font-size:14px}
+.hero{
+  background:linear-gradient(-45deg,#4f46e5,#7c3aed,#06b6d4,#ec4899);
+  background-size:300% 300%;
+  animation:gradientShift 10s ease infinite;
+  color:#fff;
+  padding:32px;
+  border-radius:20px;
+  margin-bottom:25px;
+  box-shadow:0 15px 30px -10px rgba(79,70,229,.4);
+  position:relative;
+  overflow:hidden;
+}
+.hero h2{margin-bottom:8px;font-size:27px;font-weight:800}.hero p{opacity:.95;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.card{
+  background:var(--card);
+  padding:22px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  margin-bottom:18px;
+  min-width:0;
+  box-shadow:var(--shadow);
+  transition:transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s ease;
+}
+.stats .card:hover{transform:translateY(-6px) scale(1.01)}
+.stats .card:hover .stat-icon{animation:floatSlow 1.6s ease-in-out infinite}
+.stats .card:nth-child(1){border-top:4px solid #6366f1}
+.stats .card:nth-child(2){border-top:4px solid #ec4899}
+.stats .card:nth-child(3){border-top:4px solid #10b981}
+.stats .card:nth-child(3) .stat-icon{display:inline-block;border-radius:50%;animation:pulseGlow 2.2s infinite}
+.stats .card:nth-child(4){border-top:4px solid #f59e0b}
+.stat-icon{font-size:28px;margin-bottom:10px;display:inline-block}
+.stat-number{
+  font-size:30px;
+  font-weight:800;
+  margin-bottom:5px;
+  background:linear-gradient(120deg,#4f46e5,#06b6d4);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.section-title{margin:25px 0 15px;font-size:19px;font-weight:700}
+.btn{
+  padding:11px 18px;
+  border:0;
+  border-radius:10px;
+  background:linear-gradient(120deg,#4f46e5,#6366f1);
+  color:#fff;
+  cursor:pointer;
+  font-weight:600;
+  margin:3px 6px 3px 0;
+  box-shadow:0 4px 12px rgba(79,70,229,.25);
+  transition:transform .15s,opacity .2s,box-shadow .2s;
+}
+.btn:hover{opacity:.94;transform:translateY(-1px);box-shadow:0 6px 16px rgba(79,70,229,.35)}
+.btn.green{background:linear-gradient(120deg,#059669,#10b981);box-shadow:0 4px 12px rgba(16,185,129,.25)}
+.btn.red{background:linear-gradient(120deg,#dc2626,#f43f5e);box-shadow:0 4px 12px rgba(244,63,94,.25)}
+.form-group{margin-bottom:16px}label{display:block;margin-bottom:7px;font-size:14px;font-weight:600}
+input,select,textarea{
+  width:100%;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--card);
+  color:var(--text);
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+textarea{resize:vertical;min-height:80px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:14px;text-align:left;border-bottom:1px solid var(--border);font-size:14px}
+th{background:linear-gradient(120deg,#1e1b4b,#0f172a);color:#93c5fd;font-weight:700}
+body.dark th{background:#1e293b;color:#93c5fd}
+.status{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:#dcfce7;color:#15803d}
+.status.out{background:#ffe4e6;color:#be123c}.search{max-width:350px;margin-bottom:15px}
+.notice{
+  background:linear-gradient(120deg,#17153b,#0c2233);
+  color:#bae6fd;
+  padding:14px 16px;
+  border-radius:12px;
+  margin-bottom:15px;
+  border-left:4px solid #06b6d4;
+}
+body.dark .notice{background:#1e293b;color:#bae6fd}
+.message{padding:13px 15px;border-radius:10px;margin:15px 0;display:none;font-weight:600}
+#notificationsList{display:flex;flex-direction:column;gap:10px}
+.notification{
+  background:var(--bg);
+  border-left:4px solid #ec4899;
+  padding:14px;
+  border-radius:10px;
+  font-weight:500;
+}
+footer{padding:22px;text-align:center;color:var(--muted);font-size:14px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.layout{flex-direction:column}.sidebar{width:100%;display:flex;overflow-x:auto;padding:9px}.sidebar button{min-width:max-content;width:auto;margin:0 4px}main{padding:16px}.grid{grid-template-columns:1fr}header{padding:17px}.hero{padding:22px}.heading h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🛡 Smart<span>Secure</span></div>
+  <div class="header-right"><span>Admin Dashboard</span><button type="button" onclick="toggleTheme()">🌙 Theme</button></div>
+</header>
+
+<div class="layout">
+<nav class="sidebar" aria-label="Main navigation">
+  <button class="active" data-page="dashboard" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
+  <button data-page="attendance" onclick="showPage('attendance',this)">📋 Student Attendance</button>
+  <button data-page="visitor" onclick="showPage('visitor',this)">👤 Visitor Registration</button>
+  <button data-page="checkin" onclick="showPage('checkin',this)">🚪 Check In / Out</button>
+  <button data-page="records" onclick="showPage('records',this)">📑 All Records</button>
+  <button data-page="notifications" onclick="showPage('notifications',this)">🔔 Notifications</button>
+  <button data-page="reports" onclick="showPage('reports',this)">📊 Reports</button>
+</nav>
+
+<main>
+<section id="dashboard" class="page active">
+  <div class="hero" style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+    <div><h2>Smart Attendance & Visitor Management</h2><p>Secure Entry. Accurate Attendance. Real-Time Monitoring.</p></div>
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%2367e8f9'/><stop offset='100%' stop-color='%23f472b6'/></linearGradient></defs><path d='M60 12 L102 28 V58 C102 85 60 108 60 108 C60 108 18 85 18 58 V28 Z' fill='rgba(255,255,255,0.12)' stroke='url(%23g)' stroke-width='4'/><circle cx='60' cy='50' r='12' fill='url(%23g)'/><path d='M40 78 C40 67 80 67 80 78' stroke='url(%23g)' stroke-width='4' fill='none' stroke-linecap='round'/></svg>" alt="SmartSecure Shield" style="width:96px;height:96px;animation:floatSlow 3s ease-in-out infinite;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.35))">
+  </div>
+  <div class="stats">
+    <div class="card"><div class="stat-icon">👨‍🎓</div><div class="stat-number" id="students">0</div><p class="muted">Registered Students</p></div>
+    <div class="card"><div class="stat-icon">👥</div><div class="stat-number" id="visitors">0</div><p class="muted">Registered Visitors</p></div>
+    <div class="card"><div class="stat-icon">🟢</div><div class="stat-number" id="inside">0</div><p class="muted">Currently Inside</p></div>
+    <div class="card"><div class="stat-icon">🚪</div><div class="stat-number" id="total">0</div><p class="muted">Total Check-ins</p></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>⚡ Quick Actions</h3><br>
+      <button class="btn" onclick="showPage('attendance')">Student Entry</button><br><br>
+      <button class="btn green" onclick="showPage('visitor')">Register Visitor</button><br><br>
+      <button class="btn" onclick="showPage('checkin')">Check In / Out</button>
+    </div>
+    <div class="card"><h3>🏢 Occupancy Status</h3><br><h2 id="occupancy">0 People</h2><p class="muted">People currently inside campus</p><br><div class="notice">Live count updates whenever someone checks in or out.</div></div>
+  </div>
+  <h3 class="section-title">Recent Activity</h3>
+  <div class="card table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Entry Time</th><th>Status</th></tr></thead><tbody id="recentRecords"></tbody></table></div>
+</section>
+
+<section id="attendance" class="page">
+  <div class="heading"><h1>📋 Student Attendance</h1><p>Register a student or mark attendance using their ID.</p></div>
+  <div class="card">
+    <div class="form-group"><label for="studentId">Student ID</label><input id="studentId" placeholder="Example: STU101"></div>
+    <div class="form-group"><label for="studentName">Student Name</label><input id="studentName" placeholder="Enter student name"></div>
+    <div class="form-group"><label for="department">Department</label><select id="department"><option>CSE</option><option>ECE</option><option>EEE</option><option>Mechanical</option><option>Civil</option><option>IT</option></select></div>
+    <button class="btn" onclick="studentEntry()">Mark Attendance / Check In</button><div id="message" class="message" role="status"></div>
+  </div>
+</section>
+
+<section id="visitor" class="page">
+  <div class="heading"><h1>👤 Visitor Registration</h1><p>Pre-register visitors before they arrive.</p></div>
+  <div class="card">
+    <div class="form-group"><label for="visitorName">Visitor Name</label><input id="visitorName" placeholder="Enter visitor name"></div>
+    <div class="form-group"><label for="visitorPhone">Phone Number</label><input id="visitorPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit phone number"></div>
+    <div class="form-group"><label for="hostName">Person to Meet (Host)</label><input id="hostName" placeholder="Enter host name"></div>
+    <div class="form-group"><label for="purpose">Purpose of Visit</label><select id="purpose"><option>Meeting</option><option>Parent Visit</option><option>Official Work</option><option>Guest Lecture</option><option>Other</option></select></div>
+    <button class="btn green" onclick="registerVisitor()">Pre-Register Visitor</button><div id="visitorMessage" class="message" role="status"></div>
+  </div>
+</section>
+
+<section id="checkin" class="page">
+  <div class="heading"><h1>🚪 Check In / Check Out</h1><p>Enter a registered ID to record entry or exit.</p></div>
+  <div class="card"><div class="notice">Students and pre-registered visitors can use their unique IDs.</div>
+    <div class="form-group"><label for="entryId">Person ID</label><input id="entryId" placeholder="Enter Student ID or Visitor ID"></div>
+    <button class="btn green" onclick="checkIn()">Check In</button><button class="btn red" onclick="checkOut()">Check Out</button>
+    <div id="entryMessage" class="message" role="status"></div>
+  </div>
+</section>
+
+<section id="records" class="page">
+  <div class="heading"><h1>📑 Attendance & Visitor Records</h1><p>View all entry and exit information.</p></div>
+  <input class="search" id="search" placeholder="Search by ID or name..." oninput="renderRecords()" aria-label="Search records">
+  <div class="card table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Entry</th><th>Exit</th><th>Status</th></tr></thead><tbody id="recordList"></tbody></table></div>
+</section>
+
+<section id="notifications" class="page">
+  <div class="heading"><h1>🔔 Host Notifications</h1><p>Visitor arrival notification history.</p></div>
+  <div class="card"><h3>Recent Notifications</h3><br><div id="notificationsList"><p class="muted">No notifications yet.</p></div></div>
+</section>
+
+<section id="reports" class="page">
+  <div class="heading"><h1>📊 Attendance Reports</h1><p>View attendance statistics and export records.</p></div>
+  <div class="stats">
+    <div class="card"><h2 id="reportStudents">0</h2><p class="muted">Student Records</p></div>
+    <div class="card"><h2 id="reportVisitors">0</h2><p class="muted">Visitor Records</p></div>
+    <div class="card"><h2 id="reportPresent">0</h2><p class="muted">Currently Inside</p></div>
+    <div class="card"><h2 id="reportExited">0</h2><p class="muted">Checked Out Records</p></div>
+  </div>
+  <div class="card"><h3>Export Attendance Report</h3><br><button class="btn" onclick="downloadReport()">⬇️ Download CSV Report</button></div>
+</section>
+</main>
+</div>
+<footer>© 2026 SmartSecure | Smart Attendance & Visitor Management System</footer>
+
+<script>
+"use strict";
+
+// OOP model: a Person is the parent class for Student and Visitor.
+class Person {
+  constructor(id, name, type) { this.id=id; this.name=name; this.type=type; }
+  getDetails() { return `${this.id} - ${this.name}`; }
+}
+class Student extends Person {
+  constructor(id,name,department) { super(id,name,"Student"); this.department=department; }
+}
+class Visitor extends Person {
+  constructor(id,name,phone,host,purpose) {
+    super(id,name,"Visitor"); this.phone=phone; this.host=host; this.purpose=purpose;
+  }
+}
+class AttendanceRecord {
+  constructor(person) {
+    this.person=person;
+    this.entryTime=new Date().toLocaleString();
+    this.exitTime="";
+    this.status="Inside";
+  }
+  checkOut() { this.exitTime=new Date().toLocaleString(); this.status="Exited"; }
+}
+class AttendanceSystem {
+  constructor() { this.people=[]; this.records=[]; this.notifications=[]; }
+  register(person) {
+    if (this.people.some(p=>p.id.toLowerCase()===person.id.toLowerCase())) return false;
+    this.people.push(person); this.save(); return true;
+  }
+  findPerson(id) { return this.people.find(p=>p.id.toLowerCase()===id.toLowerCase()); }
+  checkIn(id) {
+    const person=this.findPerson(id);
+    if (!person) return "ID not registered. Please register first.";
+    if (this.records.some(r=>r.person.id.toLowerCase()===id.toLowerCase() && r.status==="Inside"))
+      return "This person is already inside!";
+    this.records.push(new AttendanceRecord(person));
+    if (person.type==="Visitor") {
+      this.notifications.unshift(`${person.name} arrived. Host: ${person.host}. Purpose: ${person.purpose}`);
+    }
+    this.save(); return "Check-in successful!";
+  }
+  checkOut(id) {
+    const record=[...this.records].reverse().find(r=>r.person.id.toLowerCase()===id.toLowerCase() && r.status==="Inside");
+    if (!record) return "No active check-in found for this ID.";
+    record.checkOut(); this.save(); return "Check-out successful!";
+  }
+  getInsideCount() { return this.records.filter(r=>r.status==="Inside").length; }
+  save() {
+    try {
+      localStorage.setItem("smartSecureData",JSON.stringify({
+        people:this.people,records:this.records,notifications:this.notifications
+      }));
+    } catch(error) { console.error("Could not save data:",error); }
+  }
+  load() {
+    try {
+      const raw=localStorage.getItem("smartSecureData");
+      if (!raw) return;
+      const data=JSON.parse(raw);
+      this.people=(Array.isArray(data.people)?data.people:[]).map(p=>
+        p.type==="Student" ? Object.assign(new Student(p.id,p.name,p.department),p)
+          : Object.assign(new Visitor(p.id,p.name,p.phone,p.host,p.purpose),p)
+      );
+      this.records=(Array.isArray(data.records)?data.records:[]).map(r=>{
+        const person=this.people.find(p=>p.id===r.person?.id);
+        if (!person) return null;
+        const record=new AttendanceRecord(person);
+        record.entryTime=r.entryTime||"";
+        record.exitTime=r.exitTime||"";
+        record.status=r.status||"Inside";
+        return record;
+      }).filter(Boolean);
+      this.notifications=Array.isArray(data.notifications)?data.notifications:[];
+    } catch(error) {
+      console.error("Saved data could not be read:",error);
+      this.people=[]; this.records=[]; this.notifications=[];
+    }
+  }
+}
+
+const system=new AttendanceSystem();
+system.load();
+
+function showPage(page,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const target=document.getElementById(page);
+  if (!target) return;
+  target.classList.add("active");
+  document.querySelectorAll(".sidebar button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  if (button) button.classList.add("active");
+  updateDashboard();
+}
+function showMessage(id,message,success) {
+  const el=document.getElementById(id);
+  el.textContent=message;
+  el.style.display="block";
+  el.style.background=success?"#dcfce7":"#fee2e2";
+  el.style.color=success?"#15803d":"#b91c1c";
+}
+function studentEntry() {
+  const id=document.getElementById("studentId").value.trim();
+  const name=document.getElementById("studentName").value.trim();
+  const department=document.getElementById("department").value;
+  if (!id || !name) { showMessage("message","Please enter the student ID and name.",false); return; }
+  const existing=system.findPerson(id);
+  if (!existing) {
+    system.register(new Student(id,name,department));
+  } else if (existing.type!=="Student" || existing.name.toLowerCase()!==name.toLowerCase()) {
+    showMessage("message","This ID is already registered to another person.",false); return;
+  }
+  const result=system.checkIn(id);
+  showMessage("message",result,result==="Check-in successful!");
+  updateDashboard();
+}
+function registerVisitor() {
+  const name=document.getElementById("visitorName").value.trim();
+  const phone=document.getElementById("visitorPhone").value.trim();
+  const host=document.getElementById("hostName").value.trim();
+  const purpose=document.getElementById("purpose").value;
+  if (!name || !host || !/^\d{10}$/.test(phone)) {
+    showMessage("visitorMessage","Enter a name, host and valid 10-digit phone number.",false); return;
+  }
+  const id="VIS"+Date.now().toString().slice(-8);
+  const visitor=new Visitor(id,name,phone,host,purpose);
+  if (!system.register(visitor)) { showMessage("visitorMessage","Registration failed. Please try again.",false); return; }
+  showMessage("visitorMessage",`Visitor registered successfully! Visitor ID: ${id}`,true);
+  document.getElementById("visitorName").value="";
+  document.getElementById("visitorPhone").value="";
+  document.getElementById("hostName").value="";
+  updateDashboard();
+}
+function checkIn() {
+  const id=document.getElementById("entryId").value.trim();
+  if (!id) { showMessage("entryMessage","Please enter an ID.",false); return; }
+  const result=system.checkIn(id);
+  showMessage("entryMessage",result,result==="Check-in successful!");
+  if (result==="Check-in successful!") document.getElementById("entryId").value="";
+  updateDashboard();
+}
+function checkOut() {
+  const id=document.getElementById("entryId").value.trim();
+  if (!id) { showMessage("entryMessage","Please enter an ID.",false); return; }
+  const result=system.checkOut(id);
+  showMessage("entryMessage",result,result==="Check-out successful!");
+  if (result==="Check-out successful!") document.getElementById("entryId").value="";
+  updateDashboard();
+}
+function addCell(row,value) {
+  const cell=row.insertCell();
+  cell.textContent=value==null?"":String(value);
+  return cell;
+}
+function renderRecords() {
+  const list=document.getElementById("recordList");
+  const query=document.getElementById("search").value.trim().toLowerCase();
+  list.replaceChildren();
+  const filtered=system.records.filter(r=>
+    r.person.id.toLowerCase().includes(query) || r.person.name.toLowerCase().includes(query)
+  ).slice().reverse();
+  filtered.forEach(r=>{
+    const row=list.insertRow();
+    addCell(row,r.person.id); addCell(row,r.person.name); addCell(row,r.person.type);
+    addCell(row,r.entryTime); addCell(row,r.exitTime||"-");
+    const cell=row.insertCell(); const badge=document.createElement("span");
+    badge.className="status"+(r.status==="Exited"?" out":""); badge.textContent=r.status; cell.appendChild(badge);
+  });
+  if (!filtered.length) { const row=list.insertRow(); const cell=row.insertCell(); cell.colSpan=6; cell.textContent="No records found."; }
+}
+function renderRecent() {
+  const list=document.getElementById("recentRecords");
+  list.replaceChildren();
+  const recent=system.records.slice().reverse().slice(0,5);
+  recent.forEach(r=>{
+    const row=list.insertRow();
+    addCell(row,r.person.id); addCell(row,r.person.name); addCell(row,r.person.type);
+    addCell(row,r.entryTime); addCell(row,r.status);
+  });
+  if (!recent.length) { const row=list.insertRow(); const cell=row.insertCell(); cell.colSpan=5; cell.textContent="No activity yet."; }
+}
+function renderNotifications() {
+  const area=document.getElementById("notificationsList");
+  area.replaceChildren();
+  if (!system.notifications.length) {
+    const p=document.createElement("p"); p.className="muted"; p.textContent="No notifications yet."; area.appendChild(p); return;
+  }
+  system.notifications.forEach(note=>{
+    const div=document.createElement("div"); div.className="notification"; div.textContent="🔔 "+note; area.appendChild(div);
+  });
+}
+function updateDashboard() {
+  const studentCount=system.people.filter(p=>p.type==="Student").length;
+  const visitorCount=system.people.filter(p=>p.type==="Visitor").length;
+  const inside=system.getInsideCount();
+  const total=system.records.length;
+  document.getElementById("students").textContent=studentCount;
+  document.getElementById("visitors").textContent=visitorCount;
+  document.getElementById("inside").textContent=inside;
+  document.getElementById("total").textContent=total;
+  document.getElementById("occupancy").textContent=inside+" People";
+  document.getElementById("reportStudents").textContent=studentCount;
+  document.getElementById("reportVisitors").textContent=visitorCount;
+  document.getElementById("reportPresent").textContent=inside;
+  document.getElementById("reportExited").textContent=system.records.filter(r=>r.status==="Exited").length;
+  renderRecords(); renderRecent(); renderNotifications();
+}
+function downloadReport() {
+  const rows=[["ID","Name","Type","Entry","Exit","Status"]];
+  system.records.forEach(r=>rows.push([r.person.id,r.person.name,r.person.type,r.entryTime,r.exitTime,r.status]));
+  const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download="Attendance_Report.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  try { localStorage.setItem("smartTheme",document.body.classList.contains("dark")?"dark":"light"); } catch(error) {}
+}
+try {
+  if (localStorage.getItem("smartTheme")==="dark") document.body.classList.add("dark");
+} catch(error) {}
+updateDashboard();
+</script>
+</body>
+</html>
